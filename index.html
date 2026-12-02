@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Evotion — agents on Elysium</title>
+  <meta name="description" content="Evotion builds trading agents on Elysium that test a belief against live pool data and fix the exit before any entry." />
+  <meta name="theme-color" content="#fefefe" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="bar wrap">
+      <a class="brand" href="#top" aria-label="Evotion home">
+        <span class="brand-mark"><img src="/img/logo-64.png" width="36" height="36" alt="" /></span>
+        <span class="brand-name">Evo<span class="accent">tion</span></span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#top" data-nav="top" aria-current="page">Home</a>
+        <a href="#market" data-nav="market">Market</a>
+        <a href="#agents" data-nav="agents">Agents</a>
+        <a href="#pipeline" data-nav="pipeline">Pipeline</a>
+        <a href="#network" data-nav="network">Network</a>
+      </nav>
+      <div class="social" id="social" aria-label="Social links"></div>
+    </div>
+    <div class="ca-bar" id="ca-slot"></div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="mesh"></div>
+        <div class="grid-texture"></div>
+        <div class="orb orb-a" data-depth="0.12"></div>
+        <div class="orb orb-b" data-depth="0.2"></div>
+        <div class="hero-fade"></div>
+      </div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="pill" id="pill-hero" data-state="sync"><span class="dot"></span><span class="pill-text">Syncing the Elysium feed</span></div>
+          <div class="stmt" id="stmt" aria-live="off">
+            <h1 class="line-in" id="stmt-h"><span class="h1-a"></span><span class="h1-b accent"></span></h1>
+          </div>
+          <div class="dots" id="stmt-dots" role="tablist" aria-label="Headline statements"></div>
+          <p class="lede">Evotion takes a market belief, weighs it with live pool readings, and writes the way out before it ever writes the way in. Then it keeps watching until the story breaks or the position closes.</p>
+          <div class="cta-row">
+            <a class="cta" href="#market"><span class="cta-halo" aria-hidden="true"></span><span class="cta-face">Open the board <span class="cta-arrow" aria-hidden="true">→</span></span></a>
+            <a class="ghost" href="#pipeline">See the pipeline</a>
+            <span class="mono live-count" id="hero-count">· · · pools in view</span>
+          </div>
+        </div>
+        <div class="hero-art" data-depth="0.06">
+          <div class="art-box">
+            <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="0.25" stroke-dasharray="0.8 1.6" />
+              <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="0.25" />
+              <circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="0.25" stroke-dasharray="1.6 1.6" />
+            </svg>
+            <div class="orbits" id="orbits"></div>
+            <div class="medallion"><img src="/img/logo-512.png" width="512" height="512" alt="Evotion mark" fetchpriority="high" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <section class="ticker-host" aria-label="Live pool ticker">
+      <div class="ticker" id="ticker"><div class="ticker-track" id="ticker-track"></div></div>
+    </section>
+
+    <!-- MARKET -->
+    <section class="section wrap" id="market">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Market board</span>
+          <h2>Ten rows that tell you where Elysium volume sits</h2>
+          <p class="sec-sub">Prices, daily change, turnover and depth, pulled from public pool feeds and refreshed every minute while this tab is in view.</p>
+        </div>
+        <div class="pill" id="pill-market" data-state="sync"><span class="dot"></span><span class="pill-text">Syncing</span></div>
+      </div>
+
+      <div class="tiles" id="tiles">
+        <div class="tile reveal" data-spot><span class="tile-k">Pools in view</span><span class="tile-v" id="t-count">—</span></div>
+        <div class="tile reveal" data-spot><span class="tile-k">Daily volume</span><span class="tile-v" id="t-vol">—</span></div>
+        <div class="tile reveal" data-spot><span class="tile-k">Depth on show</span><span class="tile-v" id="t-liq">—</span></div>
+        <div class="tile reveal" data-spot><span class="tile-k">Strongest mover</span><span class="tile-v" id="t-top">—</span></div>
+      </div>
+
+      <div class="board card reveal" id="board" role="table" aria-label="Market board">
+        <div class="board-head" role="row">
+          <span role="columnheader">#</span>
+          <span role="columnheader">Token</span>
+          <span role="columnheader" class="r">Price</span>
+          <span role="columnheader" class="r">24h</span>
+          <span role="columnheader" class="r">Volume</span>
+          <span role="columnheader" class="r">Depth</span>
+          <span role="columnheader" class="sr">Copy</span>
+        </div>
+        <div id="rows"></div>
+        <div class="board-note" id="board-note" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="section wrap" id="agents">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Agents</span>
+          <h2>Hand your conviction a rulebook</h2>
+        </div>
+      </div>
+      <div class="agents-grid">
+        <div class="card steps-card reveal" data-spot>
+          <div class="grid-texture soft" aria-hidden="true"></div>
+          <div class="steps-inner">
+            <span class="steps-badge"><img src="/img/logo-64.png" width="40" height="40" alt="" /></span>
+            <ol class="steps">
+              <li><span class="mono n">01</span><span><b>Name the belief</b><span class="muted">Write a market claim in everyday language, or start from a preset mandate.</span></span></li>
+              <li><span class="mono n">02</span><span><b>Pick the pools</b><span class="muted">Choose which Elysium pairs the bot may look at.</span></span></li>
+              <li><span class="mono n">03</span><span><b>Lock the way out</b><span class="muted">Size, stop and target are locked before any action becomes possible.</span></span></li>
+              <li><span class="mono n">04</span><span><b>Send it out</b><span class="muted">It moves only while its thesis still stands, then steps aside by itself.</span></span></li>
+            </ol>
+            <a class="cta" href="#pipeline"><span class="cta-halo" aria-hidden="true"></span><span class="cta-face">Follow one call <span class="cta-arrow" aria-hidden="true">→</span></span></a>
+          </div>
+        </div>
+        <div class="tile-grid">
+          <article class="card agent-tile reveal" data-spot>
+            <div class="at-top"><span class="at-ico" data-icon="pulse"></span><div><h3>Pool pulse</h3><p class="muted sm">Price drift against recent range</p></div></div>
+            <dl class="dl"><div><dt>Source</dt><dd>Public pools</dd></div><div><dt>Cadence</dt><dd>60 s</dd></div><div><dt>Mode</dt><dd>Read only</dd></div></dl>
+          </article>
+          <article class="card agent-tile reveal" data-spot>
+            <div class="at-top"><span class="at-ico" data-icon="flow"></span><div><h3>Turnover check</h3><p class="muted sm">Volume surges and fades</p></div></div>
+            <dl class="dl"><div><dt>Source</dt><dd>Public pools</dd></div><div><dt>Cadence</dt><dd>60 s</dd></div><div><dt>Mode</dt><dd>Read only</dd></div></dl>
+          </article>
+          <article class="card agent-tile reveal" data-spot>
+            <div class="at-top"><span class="at-ico" data-icon="depth"></span><div><h3>Depth guard</h3><p class="muted sm">Liquidity under the order</p></div></div>
+            <dl class="dl"><div><dt>Source</dt><dd>Public pools</dd></div><div><dt>Cadence</dt><dd>60 s</dd></div><div><dt>Mode</dt><dd>Read only</dd></div></dl>
+          </article>
+          <article class="card agent-tile reveal" data-spot>
+            <div class="at-top"><span class="at-ico" data-icon="exit"></span><div><h3>Exit ledger</h3><p class="muted sm">Every rule written down first</p></div></div>
+            <dl class="dl"><div><dt>Source</dt><dd>Agent brief</dd></div><div><dt>Cadence</dt><dd>On change</dd></div><div><dt>Mode</dt><dd>Append only</dd></div></dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="section wrap" id="pipeline">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Pipeline</span>
+          <h2>From a hunch to a committed move</h2>
+          <p class="sec-sub">Five steps, then one cycle. Every step is simple maths run on the feed, so identical inputs produce identical answers and any call is rebuildable afterwards.</p>
+        </div>
+      </div>
+      <div class="card pipe-card reveal">
+        <div class="grid-texture soft" aria-hidden="true"></div>
+        <div class="pipe">
+          <div class="stage" data-spot><div class="st-h"><span class="mono n">01</span><b>Input</b></div><div class="chip-col"><div class="chip"><b>A claim</b><span>Simple language, one direction</span></div><div class="chip"><b>Or a brief</b><span>Mandate, pools, budget</span></div></div></div>
+          <div class="link" data-icon="arrow"></div>
+          <div class="stage" data-spot><div class="st-h"><span class="mono n">02</span><b>Frame</b></div><div class="chip-col"><div class="chip"><b>Claim reader</b><span>Direction and mechanism</span></div><div class="chip"><b>Pool resolver</b><span>Maps names to pairs</span></div></div></div>
+          <div class="link" data-icon="arrow"></div>
+          <div class="stage wide" data-spot><div class="st-h"><span class="mono n">03</span><b>Signal modules</b></div><div class="chip-col"><div class="chip row"><span><b>Price drift</b><span class="mono sm">range position</span></span></div><div class="chip row"><span><b>Turnover</b><span class="mono sm">volume against depth</span></span></div><div class="chip row"><span><b>Depth</b><span class="mono sm">liquidity under size</span></span></div><div class="chip row"><span><b>Spread of holders</b><span class="mono sm">concentration</span></span></div></div></div>
+          <div class="link" data-icon="arrow"></div>
+          <div class="stage" data-spot><div class="st-h"><span class="mono n">04</span><b>Lock in</b></div><div class="chip-col"><div class="chip"><b>Exit terms</b><span>Frozen ahead of scoring</span></div><div class="chip"><b>Verdict</b><span>Holds · Fades · Broken</span></div></div></div>
+          <div class="link" data-icon="arrow"></div>
+          <div class="stage" data-spot><div class="st-h"><span class="mono n">05</span><b>Act</b></div><div class="chip-col"><div class="chip"><b>Playbook</b><span>Written beforehand</span></div><div class="verbs"><span>OPEN</span><span>KEEP</span><span>TRIM</span><span>CLOSE</span></div></div></div>
+        </div>
+        <div class="loop"><span class="loop-ico" data-icon="loop"></span><b>Recheck cycle</b><span class="muted">Revisits the frozen terms at intervals. The grade can change untouched, while a live position closes once its stop condition fires.</span><span class="mono sm muted">returns to step 4 ↺</span></div>
+      </div>
+    </section>
+
+    <!-- NETWORK -->
+    <section class="section wrap" id="network">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Network</span>
+          <h2>Where the agents live</h2>
+          <p class="sec-sub">Everything runs on one chain. These are the coordinates to point a wallet or a script at.</p>
+        </div>
+      </div>
+      <div class="net-grid" id="net-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <span class="brand"><span class="brand-mark"><img src="/img/logo-64.png" width="32" height="32" alt="" /></span><span class="brand-name">Evo<span class="accent">tion</span></span></span>
+          <p class="muted">Built to settle the way out ahead of the way in. Live pool readings, written-down rules, plus a cycle that never stops rechecking.</p>
+          <span class="mono sm muted" id="foot-domain"></span>
+        </div>
+        <nav class="foot-nav" aria-label="Footer">
+          <span class="mono k">Sections</span>
+          <a href="#top">Home</a><a href="#market">Market</a><a href="#agents">Agents</a><a href="#pipeline">Pipeline</a><a href="#network">Network</a>
+        </nav>
+      </div>
+      <p class="mono fine">Figures come straight from public pool feeds and can lag or err. Nothing on this page recommends a trade.</p>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Mobile sections">
+    <a href="#top" data-nav="top" aria-current="page"><span data-icon="home"></span><span>Home</span></a>
+    <a href="#market" data-nav="market"><span data-icon="board"></span><span>Market</span></a>
+    <a href="#agents" data-nav="agents"><span data-icon="pulse"></span><span>Agents</span></a>
+    <a href="#pipeline" data-nav="pipeline"><span data-icon="flow"></span><span>Pipeline</span></a>
+    <a href="#network" data-nav="network"><span data-icon="chain"></span><span>Network</span></a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
